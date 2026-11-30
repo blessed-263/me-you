@@ -239,9 +239,18 @@ export function getRouteSeo(pathname: string): RouteSeo {
   if (path === '/ff' || path.startsWith('/ff/')) {
     // Private invite: never put the secret token in canonical / og:url.
     return {
-      title: path === '/ff/organiser' ? 'Guest list · Friends & Family' : 'Friends & Family · You&Me',
+      title: path === '/ff/organiser' ? 'You&Me Guest Tracker' : 'Friends & Family · You&Me',
       description: 'By invitation only.',
       path: '/ff',
+      robots: 'noindex,nofollow',
+    };
+  }
+
+  if (path === '/dashboard') {
+    return {
+      title: 'You&Me Guest Tracker',
+      description: 'Organiser access.',
+      path: '/dashboard',
       robots: 'noindex,nofollow',
     };
   }

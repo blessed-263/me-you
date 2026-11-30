@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
           main: path.resolve(__dirname, 'index.html'),
           ff: path.resolve(__dirname, 'ff.html'),
           invite: path.resolve(__dirname, 'invite.html'),
+          dashboard: path.resolve(__dirname, 'dashboard.html'),
         },
       },
     },

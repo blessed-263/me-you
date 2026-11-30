@@ -26,7 +26,8 @@ function isPrivateInvitePath(pathname: string): boolean {
     pathname === '/ff' ||
     pathname.startsWith('/ff/') ||
     pathname === '/invite' ||
-    pathname.startsWith('/invite/')
+    pathname.startsWith('/invite/') ||
+    pathname === '/dashboard'
   );
 }
 
@@ -88,6 +89,7 @@ export default function AppRoutes() {
         ) : (
           <Route path="/organizer/*" element={<Navigate to="/" replace />} />
         )}
+        <Route path="/dashboard" element={<Suspense fallback={null}><FfOrganiserPage /></Suspense>} />
         <Route path="/ff" element={<Suspense fallback={null}><FfInvitePage /></Suspense>} />
         <Route
           path="/ff/organiser"

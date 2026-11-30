@@ -28,6 +28,14 @@
       "destination": "https://ampex-backend-production.up.railway.app/get-publishable-key"
     },
     {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/ff/organiser",
+      "destination": "/dashboard.html"
+    },
+    {
       "source": "/ff",
       "destination": "/ff.html"
     },

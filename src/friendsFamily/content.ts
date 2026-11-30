@@ -21,7 +21,8 @@ export const FF_LABELS = {
 } as const;
 
 export const FF_BASE_PATH = '/ff';
-export const FF_ORGANISER_PATH = '/ff/organiser';
+/** Organiser dashboard (You&Me Guest Tracker). /ff/organiser still works as an old link. */
+export const FF_ORGANISER_PATH = '/dashboard';
 export const FF_STORAGE_KEY = 'yme-ff-rsvp-2026-11-22';
 
 export const FF_IMAGES = {
@@ -110,8 +111,8 @@ export const FF_COPY = {
     unreachable: 'We could not open the invitation just now. Please try again in a moment.',
   },
   organiser: {
-    loginHeading: 'Guest list',
-    loginSub: 'Friends & Family · Organiser access',
+    loginHeading: 'You&Me Guest Tracker',
+    loginSub: 'Organiser access',
     passcode: 'PASSCODE',
     enter: 'ENTER',
     emptyPasscode: 'Enter the organiser passcode.',

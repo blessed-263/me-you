@@ -53,7 +53,8 @@ export const FF_GUEST_OF = [
 export const FF_TABLE = 'friends_family_rsvps';
 
 /** Unlisted organiser path on the website (also hidden from search engines). */
-export const FF_ORGANISER_PATH = '/ff/organiser';
+/** Organiser dashboard (You&Me Guest Tracker). /ff/organiser still works as an old link. */
+export const FF_ORGANISER_PATH = '/dashboard';
 
 export const FF_STATUSES = ['pending', 'approved', 'declined'] as const;
 export type FfStatus = (typeof FF_STATUSES)[number];
