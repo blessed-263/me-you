@@ -93,7 +93,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 214 / 329;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   border: 1px solid var(--ff-line);
 }
