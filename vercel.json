@@ -36,6 +36,14 @@
       "destination": "/ff.html"
     },
     {
+      "source": "/invite",
+      "destination": "/invite.html"
+    },
+    {
+      "source": "/invite/:path*",
+      "destination": "/invite.html"
+    },
+    {
       "source": "/((?!.*\\..*).*)",
       "destination": "/index.html"
     }

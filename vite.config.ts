@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           ff: path.resolve(__dirname, 'ff.html'),
+          invite: path.resolve(__dirname, 'invite.html'),
         },
       },
     },
