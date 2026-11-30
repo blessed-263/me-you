@@ -23,13 +23,13 @@ export const DEC6_LOOK_SIZE = { width: 214, height: 329 } as const;
 
 export const DEC6_COPY = {
   invite: {
-    invited: "YOU'RE INVITED TO",
-    title: 'You&Me Africa',
+    invited: 'A PERSONAL INVITATION TO',
+    title: 'The Gathering',
     dayA: 'SUNDAY',
     dayB: '6 DECEMBER',
     year: '2026',
     tagline: "We would love you to join us, and we can't wait to see you.",
-    session: 'THE GATHERING',
+    session: 'YOU&ME AFRICA',
     time: 'ARRIVE FROM 14:30 · UNTIL 20:00',
     venueA: 'KROMDRAAI IMPACT HUB',
     venueB: 'KROMDRAAI ROAD, MULDERSDRIFT',
