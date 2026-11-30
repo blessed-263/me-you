@@ -5,7 +5,7 @@ import FfRsvpForm from '../friendsFamily/FfRsvpForm.tsx';
 import { FfInvitationOnly } from '../friendsFamily/FfInvitePage.tsx';
 import { EMPTY_FORM, FF_COPY, FF_IMAGES, normaliseSaMobile, type FfForm } from '../friendsFamily/content.ts';
 import { prefersReducedMotion, useFfReveal } from '../friendsFamily/useFfReveal.ts';
-import { DEC6_COPY, DEC6_MAPS_URL, DEC6_STORAGE_KEY, DEC6_STYLING_IMAGE } from './content.ts';
+import { DEC6_COPY, DEC6_LOOK_SIZE, DEC6_LOOKS, DEC6_MAPS_URL, DEC6_STORAGE_KEY } from './content.ts';
 import '../friendsFamily/ff.css';
 import './dec6.css';
 
@@ -212,7 +212,20 @@ export default function Dec6InvitePage() {
           </h2>
           <p className="ff-intro dec6-dress-lead">{i.dressLead}</p>
           <p className="dec6-dress-body">{i.dressBody}</p>
-          <img className="dec6-dress-img" src={DEC6_STYLING_IMAGE} alt={i.dressAlt} loading="lazy" />
+          <ul className="dec6-looks" aria-label={i.dressLooksLabel}>
+            {DEC6_LOOKS.map((look) => (
+              <li key={look.src}>
+                <img
+                  src={look.src}
+                  alt={look.alt}
+                  width={DEC6_LOOK_SIZE.width}
+                  height={DEC6_LOOK_SIZE.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="ff-rsvp ff-reveal" ref={rsvpRef} aria-labelledby="ff-rsvp-heading">

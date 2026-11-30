@@ -71,11 +71,41 @@
   line-height: 1.65;
 }
 
-.ff-root .dec6-dress-img {
+.ff-root .dec6-looks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  /* Wider than the 520px text column on desktop so each look reads clearly. */
+  width: min(820px, calc(100vw - 48px));
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ff-root .dec6-looks li {
+  margin: 0;
+}
+
+.ff-root .dec6-looks img {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 214 / 329;
+  object-fit: cover;
   border: 1px solid var(--ff-line);
+}
+
+@media (max-width: 640px) {
+  .ff-root .dec6-looks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: auto;
+    left: auto;
+    transform: none;
+  }
 }
 
 @media (max-width: 640px) {
