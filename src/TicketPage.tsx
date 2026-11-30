@@ -3,7 +3,7 @@
  * @license SPDX-License-Identifier: Apache-2.0
  */
 
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import AttendeeSessionGate from './components/AttendeeSessionGate.tsx';
 import MyTicketsPage from './tickets/MyTicketsPage.tsx';
 import TicketIntroStep from './tickets/TicketIntroStep.tsx';

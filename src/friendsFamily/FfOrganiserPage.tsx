@@ -15,6 +15,7 @@ import {
   type ResponseFilter,
   type StatusFilter,
 } from './organiserData.ts';
+import Dec6Organiser from '../dec6/Dec6Organiser.tsx';
 import './ff.css';
 
 const SESSION_KEY = 'yme-ff-organiser-session';
@@ -395,6 +396,7 @@ export default function FfOrganiserPage() {
   const [guestForm, setGuestForm] = useState<{ row: FfRsvp | null } | null>(null);
   const [deleteRow, setDeleteRow] = useState<FfRsvp | null>(null);
   const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState<'dec6' | 'ff'>('dec6');
 
   const signOut = useCallback((reason = '') => {
     storeSession(null);
@@ -569,8 +571,31 @@ export default function FfOrganiserPage() {
   ];
   const stats = [t.responses, t.attending, t.notAttending, t.pending, t.arrived];
 
+  const tabs = (
+    <nav className="ffo-actions" aria-label="Guest lists" style={{ padding: '16px 24px 0' }}>
+      {([
+        ['dec6', '6 December · You&Me Africa'],
+        ['ff', 'Friends & Family · 22 November'],
+      ] as const).map(([key, label]) => (
+        <button key={key} type="button" className="ffo-btn" aria-pressed={tab === key} onClick={() => setTab(key)}>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
+  if (tab === 'dec6') {
+    return (
+      <div className="ffo-root" lang="en-ZA">
+        {tabs}
+        <Dec6Organiser session={session} onSessionEnded={() => signOut(o.sessionEnded)} onSignOut={() => signOut()} />
+      </div>
+    );
+  }
+
   return (
     <div className="ffo-root" lang="en-ZA">
+      {tabs}
       <header className="ffo-header">
         <div>
           <h1>{o.title}</h1>

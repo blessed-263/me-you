@@ -2,17 +2,18 @@ import { FF_EVENT, FF_NEXT_EVENT, FF_ORGANISER_PATH, ffSiteOrigin } from './frie
 
 /** Friends & Family email templates: table layout, inline styles, safe font fallbacks. */
 
-const c = {
+export const emailColours = {
   ink: '#3B2418',
   inkSoft: '#5A3D2B',
   line: '#6B4A36',
   cream: '#E4CCB4',
   paper: '#F6ECE0',
 } as const;
+const c = emailColours;
 
 const serif = "'Playfair Display', Georgia, 'Times New Roman', serif";
 const italic = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
-const sans = "'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+export const sans = "'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
 
 export function escapeHtml(value: string): string {
   return value
@@ -31,7 +32,7 @@ export type EmailContent = {
   attachments?: { filename: string; path: string }[];
 };
 
-function shell(title: string, inner: string): string {
+export function shell(title: string, inner: string): string {
   const logo = `${ffSiteOrigin()}/images/friends-family/youme-wordmark.png`;
   return `<!doctype html>
 <html lang="en-ZA">
@@ -67,13 +68,13 @@ function shell(title: string, inner: string): string {
 </html>`;
 }
 
-function heading(text: string): string {
+export function heading(text: string): string {
   return `<tr><td align="center" style="padding:20px 32px 6px;">
     <h1 style="margin:0;font-family:${serif};font-size:34px;font-weight:400;line-height:1.25;color:${c.ink};">${text}</h1>
   </td></tr>`;
 }
 
-function para(text: string, opts: { italic?: boolean } = {}): string {
+export function para(text: string, opts: { italic?: boolean } = {}): string {
   const font = opts.italic
     ? `font-family:${italic};font-style:italic;font-size:21px;line-height:1.4;`
     : `font-family:${sans};font-size:15px;line-height:1.65;`;
@@ -94,7 +95,7 @@ function detailsBlock(): string {
   </td></tr>`;
 }
 
-function changeLine(lead: string, url: string): string {
+export function changeLine(lead: string, url: string): string {
   const safeUrl = escapeHtml(url);
   return `<tr><td align="center" style="padding:18px 40px 4px;">
     <p style="margin:0;font-family:${sans};font-size:14px;line-height:1.65;color:${c.ink};">
@@ -175,7 +176,7 @@ export function renderFfHostNotifyEmail(guest: {
   };
 }
 
-function buttonRow(label: string, url: string): string {
+export function buttonRow(label: string, url: string): string {
   const safeUrl = escapeHtml(url);
   return `<tr><td align="center" style="padding:22px 40px 6px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
@@ -235,7 +236,7 @@ export function renderFfDeclinedEmail(firstName: string): EmailContent {
   };
 }
 
-function sectionHeading(label: string): string {
+export function sectionHeading(label: string): string {
   return `<tr><td align="center" style="padding:24px 40px 0;">
     <p style="margin:0;font-family:${sans};font-size:12px;font-weight:600;letter-spacing:0.28em;color:${c.ink};">${escapeHtml(label)}</p>
   </td></tr>`;

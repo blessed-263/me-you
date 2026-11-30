@@ -17,10 +17,17 @@ import { RSVP_SESSIONS } from './lib/rsvpSessions.ts';
 // Friends & Family invite (secret-link only). Lazy so its fonts/CSS load only on /ff.
 const FfInvitePage = lazy(() => import('./friendsFamily/FfInvitePage.tsx'));
 const FfOrganiserPage = lazy(() => import('./friendsFamily/FfOrganiserPage.tsx'));
+// You&Me Africa 6 December guest invite (secret-link only).
+const Dec6InvitePage = lazy(() => import('./dec6/Dec6InvitePage.tsx'));
 
 /** /ff/<secret token> must never reach analytics. */
 function isPrivateInvitePath(pathname: string): boolean {
-  return pathname === '/ff' || pathname.startsWith('/ff/');
+  return (
+    pathname === '/ff' ||
+    pathname.startsWith('/ff/') ||
+    pathname === '/invite' ||
+    pathname.startsWith('/invite/')
+  );
 }
 
 export default function AppRoutes() {
@@ -87,6 +94,8 @@ export default function AppRoutes() {
           element={<Suspense fallback={null}><FfOrganiserPage /></Suspense>}
         />
         <Route path="/ff/:token" element={<Suspense fallback={null}><FfInvitePage /></Suspense>} />
+        <Route path="/invite" element={<Suspense fallback={null}><Dec6InvitePage /></Suspense>} />
+        <Route path="/invite/:token" element={<Suspense fallback={null}><Dec6InvitePage /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {!privateInvite && <ProjectAnalytics />}

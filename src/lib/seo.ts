@@ -246,6 +246,16 @@ export function getRouteSeo(pathname: string): RouteSeo {
     };
   }
 
+  if (path === '/invite' || path.startsWith('/invite/')) {
+    // Private invite: never put the secret token in canonical / og:url.
+    return {
+      title: "You're invited · You&Me Africa · Sunday 6 December",
+      description: 'By invitation only. You&Me Africa with Martell, in partnership with KAYA FM 95.9.',
+      path: '/invite',
+      robots: 'noindex,nofollow',
+    };
+  }
+
   if (path === '/rsvp') {
     return {
       title: `RSVP | ${SITE_NAME} — The After Lunch Gathering`,

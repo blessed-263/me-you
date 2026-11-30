@@ -1,0 +1,96 @@
+/* You&Me Africa 6 December invite: additions on top of ff.css (scoped under .ff-root). */
+
+.ff-root .dec6-invited {
+  margin: 34px 0 6px;
+  font-size: 13px;
+}
+
+.ff-root .dec6-title {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+
+.ff-root .dec6-date {
+  margin: 26px auto 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ff-root .dec6-date-day {
+  font-family: var(--ff-sans);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+}
+
+.ff-root .dec6-date-big {
+  font-family: var(--ff-display);
+  font-size: 56px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  border-top: 1px solid var(--ff-line);
+  border-bottom: 1px solid var(--ff-line);
+  padding: 4px 18px;
+}
+
+.ff-root .dec6-time {
+  font-size: 17px;
+}
+
+.ff-root .dec6-maps {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.ff-root .dec6-dress {
+  margin: 48px auto 0;
+  max-width: 520px;
+}
+
+.ff-root .dec6-dress-h {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ff-root .dec6-dress-lead {
+  margin: 0 0 8px;
+}
+
+.ff-root .dec6-dress-body {
+  margin: 0 auto 20px;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.ff-root .dec6-dress-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ff-line);
+}
+
+@media (max-width: 640px) {
+  .ff-root .dec6-title {
+    font-size: 44px;
+  }
+  .ff-root .dec6-date-big {
+    font-size: 40px;
+  }
+  .ff-root .ff-datetime {
+    flex-direction: column;
+    gap: 8px;
+    white-space: normal;
+  }
+  .ff-root .ff-datetime-rule {
+    display: none;
+  }
+}

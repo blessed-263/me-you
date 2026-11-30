@@ -12,7 +12,8 @@ import { createJuneRsvpHandler } from './juneRsvp.js';
 
 import { createRsvpHandler } from './rsvp.js';
 import { createThirdEditionRsvpHandler } from './thirdEditionRsvp.js';
-import { registerFriendsFamilyRoutes, type SendEmail } from './friendsFamily.js';
+import { defaultSendEmail, registerFriendsFamilyRoutes, type SendEmail } from './friendsFamily.js';
+import { registerDec6Routes } from './dec6Invite.js';
 
 import { getAllowedOrigins, isOriginAllowedForCors } from './middleware/allowedOrigins.js';
 
@@ -169,6 +170,7 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
   );
 
   registerFriendsFamilyRoutes(app, { getPool: poolFn, sendEmail: options.ffSendEmail });
+  registerDec6Routes(app, { getPool: poolFn, sendEmail: options.ffSendEmail ?? defaultSendEmail });
 
 
 

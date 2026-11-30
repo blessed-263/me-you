@@ -6,6 +6,7 @@ import { ensureJuneRsvpTable } from './juneRsvp.js';
 import { ensureRsvpTable } from './rsvp.js';
 import { ensureThirdEditionRsvpTable } from './thirdEditionRsvp.js';
 import { ensureFriendsFamilyTable } from './friendsFamily.js';
+import { ensureDec6Table } from './dec6Invite.js';
 
 const isProd =
   process.env.NODE_ENV === 'production' ||
@@ -59,6 +60,7 @@ async function main() {
     await ensureJuneRsvpTable(getPool);
     await ensureThirdEditionRsvpTable(getPool);
     await ensureFriendsFamilyTable(getPool);
+    await ensureDec6Table(getPool);
   } catch (err) {
     console.error('[server] Database setup failed (API stays up):', err);
   }
