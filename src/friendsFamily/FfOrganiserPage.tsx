@@ -395,6 +395,7 @@ export default function FfOrganiserPage() {
   const [labelEdit, setLabelEdit] = useState<FfRsvp | null>(null);
   const [guestForm, setGuestForm] = useState<{ row: FfRsvp | null } | null>(null);
   const [deleteRow, setDeleteRow] = useState<FfRsvp | null>(null);
+  const [checkInRow, setCheckInRow] = useState<FfRsvp | null>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<'dec6' | 'ff'>('dec6');
 
@@ -846,7 +847,7 @@ export default function FfOrganiserPage() {
                         type="button"
                         className={`ffo-btn ${r.arrived ? '' : 'ffo-btn-solid'}`}
                         disabled={busyId === r.id}
-                        onClick={() => void update(r.id, '/api/ff/organiser/checkin', { arrived: !r.arrived })}
+                        onClick={() => setCheckInRow(r)}
                       >
                         {r.arrived ? o.undoCheckIn : o.checkIn}
                       </button>
@@ -904,6 +905,45 @@ export default function FfOrganiserPage() {
                 }}
               >
                 {o.deleteButton}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {checkInRow && (
+        <div className="ffo-modal-backdrop" onClick={() => setCheckInRow(null)}>
+          <div
+            className="ffo-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ffo-checkin-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setCheckInRow(null);
+            }}
+          >
+            <h2 id="ffo-checkin-title" className="ffo-modal-title">
+              {checkInRow.arrived ? o.undoCheckIn : o.checkIn}
+            </h2>
+            <p>
+              {(checkInRow.arrived ? o.undoCheckInConfirm : o.checkInConfirm)(
+                `${checkInRow.firstName} ${checkInRow.surname}`,
+              )}
+            </p>
+            <div className="ffo-modal-actions">
+              <button type="button" className="ffo-btn" onClick={() => setCheckInRow(null)} autoFocus>
+                {o.no}
+              </button>
+              <button
+                type="button"
+                className="ffo-btn ffo-btn-solid"
+                onClick={() => {
+                  const r = checkInRow;
+                  setCheckInRow(null);
+                  void update(r.id, '/api/ff/organiser/checkin', { arrived: !r.arrived });
+                }}
+              >
+                {o.yes}
               </button>
             </div>
           </div>
