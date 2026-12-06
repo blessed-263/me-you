@@ -17,6 +17,7 @@ import { requireAllowedOrigin } from './middleware/requireAllowedOrigin.js';
  * Organiser (same passcode session as Friends & Family):
  *   POST /api/dec6/organiser/list           { session }
  *   POST /api/dec6/organiser/delete         { session, id }
+ *   POST /api/dec6/organiser/checkin        { session, id, arrived }
  *   POST /api/dec6/organiser/reminder-test  { session, to, firstName? }
  *   POST /api/dec6/organiser/reminder-send  { session }  (attending guests, once each)
  */
@@ -45,6 +46,8 @@ export async function ensureDec6Table(getPool: () => Pool | null): Promise<void>
       updated_at timestamptz NOT NULL DEFAULT now()
     );
   `);
+  await p.query(`ALTER TABLE ${DEC6_TABLE} ADD COLUMN IF NOT EXISTS arrived boolean NOT NULL DEFAULT false;`);
+  await p.query(`ALTER TABLE ${DEC6_TABLE} ADD COLUMN IF NOT EXISTS checked_in_at timestamptz;`);
   await p.query(`CREATE UNIQUE INDEX IF NOT EXISTS dec6_invite_rsvps_email_lower_idx ON ${DEC6_TABLE} (lower(email));`);
   console.log(`[dec6-rsvp] Table ${DEC6_TABLE} is ready (one RSVP per email).`);
 }
@@ -67,6 +70,8 @@ type Row = {
   email: string;
   attending: boolean;
   reminder_email_sent_at: Date | null;
+  arrived: boolean;
+  checked_in_at: Date | null;
   created_at: Date;
   updated_at: Date;
 };
@@ -82,6 +87,8 @@ function toApi(r: Row) {
     email: r.email,
     attending: r.attending,
     reminderEmailSentAt: iso(r.reminder_email_sent_at),
+    arrived: r.arrived === true,
+    checkedInAt: iso(r.checked_in_at ?? null),
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
   };
@@ -176,7 +183,8 @@ export function registerDec6Routes(app: Express, deps: Dec6Deps): void {
     }
     try {
       const result = await p.query<Row>(
-        `SELECT id, first_name, surname, mobile, email, attending, reminder_email_sent_at, created_at, updated_at
+        `SELECT id, first_name, surname, mobile, email, attending, reminder_email_sent_at, arrived, checked_in_at,
+                created_at, updated_at
          FROM ${DEC6_TABLE} ORDER BY created_at DESC`,
       );
       res.json({ rsvps: result.rows.map(toApi) });
@@ -208,6 +216,39 @@ export function registerDec6Routes(app: Express, deps: Dec6Deps): void {
     } catch (err) {
       console.error('[dec6-rsvp] delete failed', err);
       res.status(500).json({ error: 'Could not delete that RSVP' });
+    }
+  });
+
+  app.post('/api/dec6/organiser/checkin', organiserLimit, async (req, res) => {
+    if (!requireSession(req, res)) return;
+    const { id, arrived } = req.body ?? {};
+    if (typeof id !== 'string' || !UUID_RE.test(id) || typeof arrived !== 'boolean') {
+      res.status(400).json({ error: 'Invalid request' });
+      return;
+    }
+    const p = deps.getPool();
+    if (!p) {
+      res.status(503).json({ error: 'Database not configured' });
+      return;
+    }
+    try {
+      const result = await p.query<Row>(
+        `UPDATE ${DEC6_TABLE}
+         SET arrived = $2,
+             checked_in_at = CASE WHEN $2 THEN now() ELSE NULL END
+         WHERE id = $1
+         RETURNING id, first_name, surname, mobile, email, attending, reminder_email_sent_at, arrived, checked_in_at,
+                   created_at, updated_at`,
+        [id, arrived],
+      );
+      if (!result.rows[0]) {
+        res.status(404).json({ error: 'Not found' });
+        return;
+      }
+      res.json({ ok: true, rsvp: toApi(result.rows[0]) });
+    } catch (err) {
+      console.error('[dec6-rsvp] check-in failed', err);
+      res.status(500).json({ error: 'Could not update check-in' });
     }
   });
 

@@ -8,6 +8,8 @@ export type Dec6Rsvp = {
   email: string;
   attending: boolean;
   reminderEmailSentAt: string | null;
+  arrived?: boolean;
+  checkedInAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -19,6 +21,7 @@ export function dec6Totals(rows: Dec6Rsvp[]) {
     attending: attending.length,
     notAttending: rows.length - attending.length,
     reminded: attending.filter((r) => r.reminderEmailSentAt).length,
+    arrived: rows.filter((r) => r.arrived).length,
   };
 }
 

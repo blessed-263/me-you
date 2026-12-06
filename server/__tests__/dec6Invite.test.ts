@@ -38,6 +38,13 @@ function fakePool() {
       return { rows: [{ inserted: true, prev_attending: null }] };
     }
     if (sql.trim().startsWith('SELECT id, first_name')) return { rows: [...rows] };
+    if (sql.includes('SET arrived = $2')) {
+      const r = rows.find((x) => x.id === params[0]) as (Row & { arrived?: boolean; checked_in_at?: Date | null }) | undefined;
+      if (!r) return { rows: [] };
+      r.arrived = params[1] as boolean;
+      r.checked_in_at = r.arrived ? new Date() : null;
+      return { rows: [r] };
+    }
     if (sql.trim().startsWith('DELETE FROM')) {
       const i = rows.findIndex((x) => x.id === params[0]);
       return { rows: i < 0 ? [] : [{ id: rows.splice(i, 1)[0].id }] };
@@ -187,5 +194,29 @@ describe('6 December invite API', () => {
     const id = rows[0].id;
     expect((await request(app).post('/api/dec6/organiser/delete').send({ session: s, id })).status).toBe(200);
     expect(rows).toHaveLength(1);
+  });
+
+  it('organiser: check in and undo check-in', async () => {
+    const { pool } = fakePool();
+    const app = await loadApp(pool);
+    await request(app).post('/api/dec6/rsvp').send(guest);
+    const s = await session(app);
+    const id = (await request(app).post('/api/dec6/organiser/list').send({ session: s })).body.rsvps[0].id;
+
+    expect((await request(app).post('/api/dec6/organiser/checkin').send({ id, arrived: true })).status).toBe(401);
+    expect((await request(app).post('/api/dec6/organiser/checkin').send({ session: s, id, arrived: 'yes' })).status).toBe(400);
+
+    const inRes = await request(app).post('/api/dec6/organiser/checkin').send({ session: s, id, arrived: true });
+    expect(inRes.status).toBe(200);
+    expect(inRes.body.rsvp).toMatchObject({ id, arrived: true });
+    expect(inRes.body.rsvp.checkedInAt).toEqual(expect.any(String));
+
+    const outRes = await request(app).post('/api/dec6/organiser/checkin').send({ session: s, id, arrived: false });
+    expect(outRes.body.rsvp).toMatchObject({ id, arrived: false, checkedInAt: null });
+
+    const missing = await request(app)
+      .post('/api/dec6/organiser/checkin')
+      .send({ session: s, id: '00000000-0000-4000-8000-000000000000', arrived: true });
+    expect(missing.status).toBe(404);
   });
 });

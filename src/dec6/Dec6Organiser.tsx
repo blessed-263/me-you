@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiUrl } from '../lib/api.ts';
-import { formatSast } from '../friendsFamily/organiserData.ts';
+import { formatSast, formatSastTime } from '../friendsFamily/organiserData.ts';
 import { dec6Csv, dec6Totals, type Dec6Rsvp } from './organiserData.ts';
 
 async function post<T>(path: string, body: Record<string, unknown>): Promise<{ status: number; data: T | null }> {
@@ -23,6 +23,8 @@ export default function Dec6Organiser({ session, onSessionEnded, onSignOut }: Pr
   const [testTo, setTestTo] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
+  const [checkInRow, setCheckInRow] = useState<Dec6Rsvp | null>(null);
+  const [checkInBusy, setCheckInBusy] = useState<string | null>(null);
 
   const load = useCallback(
     async (manual = false) => {
@@ -120,12 +122,32 @@ export default function Dec6Organiser({ session, onSessionEnded, onSignOut }: Pr
     } else setMessage({ text: 'Could not delete that RSVP.', error: true });
   }
 
+  async function setArrived(r: Dec6Rsvp, arrived: boolean) {
+    setCheckInBusy(r.id);
+    try {
+      const { status, data } = await post<{ ok: boolean; rsvp: Dec6Rsvp }>('/api/dec6/organiser/checkin', {
+        session,
+        id: r.id,
+        arrived,
+      });
+      if (status === 401) return onSessionEnded();
+      if (status !== 200 || !data?.rsvp) throw new Error(String(status));
+      setRows((prev) => prev?.map((x) => (x.id === r.id ? data.rsvp : x)) ?? prev);
+      setMessage({ text: arrived ? `Checked in ${r.firstName} ${r.surname}.` : `Undid check-in for ${r.firstName} ${r.surname}.` });
+    } catch {
+      setMessage({ text: 'Could not update check-in. Try again.', error: true });
+    } finally {
+      setCheckInBusy(null);
+    }
+  }
+
   const dueReminders = t.attending - t.reminded;
   const stats: [number, string][] = [
     [t.responses, 'RSVPS'],
     [t.attending, 'ATTENDING'],
     [t.notAttending, 'NOT ATTENDING'],
     [t.reminded, 'REMINDED'],
+    [t.arrived, 'ARRIVED'],
   ];
 
   return (
@@ -226,7 +248,7 @@ export default function Dec6Organiser({ session, onSessionEnded, onSignOut }: Pr
           <table className="ffo-table">
             <thead>
               <tr>
-                {['GUEST', 'MOBILE', 'EMAIL', 'RESPONSE', 'RECEIVED', 'REMINDER', ''].map((h) => (
+                {['GUEST', 'MOBILE', 'EMAIL', 'RESPONSE', 'RECEIVED', 'REMINDER', 'CHECK-IN', ''].map((h) => (
                   <th key={h || 'actions'} scope="col">
                     {h}
                   </th>
@@ -256,6 +278,17 @@ export default function Dec6Organiser({ session, onSessionEnded, onSignOut }: Pr
                   <td data-label="REMINDER" className="ffo-small">
                     {r.reminderEmailSentAt ? `Sent ${formatSast(r.reminderEmailSentAt)}` : r.attending ? 'Not yet' : '–'}
                   </td>
+                  <td data-label="CHECK-IN">
+                    <button
+                      type="button"
+                      className={`ffo-btn ${r.arrived ? '' : 'ffo-btn-solid'}`}
+                      disabled={checkInBusy === r.id}
+                      onClick={() => setCheckInRow(r)}
+                    >
+                      {r.arrived ? 'Undo check-in' : 'Check in'}
+                    </button>
+                    {r.arrived && <div className="ffo-small">Arrived {formatSastTime(r.checkedInAt ?? null)}</div>}
+                  </td>
                   <td>
                     <button type="button" className="ffo-chip ffo-chip-btn ffo-chip-edit" onClick={() => void remove(r)}>
                       Delete
@@ -275,6 +308,45 @@ export default function Dec6Organiser({ session, onSessionEnded, onSignOut }: Pr
           {shown.length} of {rows?.length ?? 0} shown · Refreshes every 30 seconds · Personal information is handled under POPIA.
         </p>
       </main>
+      {checkInRow && (
+        <div className="ffo-modal-backdrop" onClick={() => setCheckInRow(null)}>
+          <div
+            className="ffo-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dec6-checkin-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setCheckInRow(null);
+            }}
+          >
+            <h2 id="dec6-checkin-title" className="ffo-modal-title">
+              {checkInRow.arrived ? 'Undo check-in' : 'Check in'}
+            </h2>
+            <p>
+              {checkInRow.arrived
+                ? `Undo check-in for ${checkInRow.firstName} ${checkInRow.surname}? Are you sure?`
+                : `Check in ${checkInRow.firstName} ${checkInRow.surname}? Are you sure?`}
+            </p>
+            <div className="ffo-modal-actions">
+              <button type="button" className="ffo-btn" onClick={() => setCheckInRow(null)} autoFocus>
+                No
+              </button>
+              <button
+                type="button"
+                className="ffo-btn ffo-btn-solid"
+                onClick={() => {
+                  const r = checkInRow;
+                  setCheckInRow(null);
+                  void setArrived(r, !r.arrived);
+                }}
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
